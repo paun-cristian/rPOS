@@ -13,6 +13,7 @@ class Comanda {
 		Comanda(Produs* produs_primit, size_t cantitate_primita,
 			const std::string& observatii_primite);
 		~Comanda() = default;
-		double pret_comanda() const;
-
+		double pret_comanda() const;\
+		friend std::ostream& operator<<(std::ostream& os, const Comanda& comanda);
+		
 };

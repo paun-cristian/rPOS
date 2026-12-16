@@ -29,3 +29,10 @@ double Comanda::pret_comanda() const {
 
 	return produs->get_pret() * cantitate;
 }
+
+std::ostream& operator<<(std::ostream& os, const Comanda& comanda) {
+	os << "Produs: " << comanda.produs->get_pret() << ", Cantitate: " << comanda.cantitate
+		<< ", Observatii: " << comanda.observatii;
+
+	return os;
+}
