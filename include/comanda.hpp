@@ -1,19 +1,28 @@
 #pragma once
 
 #include "produs.hpp"
-#include "commandExceptions.hpp"
+#include "comandaExceptions.hpp"
+#include <cstddef>
+#include <cstdint>
+#include <memory>
+#include <ostream>
+#include <string>
 
 class Comanda {
-	Produs* produs{nullptr};
-	size_t cantitate{0};
+	std::shared_ptr<const Produs> produs{nullptr};
+	std::size_t cantitate{0};
 	std::string observatii;
 
 	public:
 		Comanda() = default;
-		Comanda(Produs* produs_primit, size_t cantitate_primita,
+		Comanda(std::shared_ptr<const Produs> produs_primit, std::size_t cantitate_primita,
 			const std::string& observatii_primite);
 		~Comanda() = default;
-		double pret_comanda() const;\
+		void list_comanda() const;
+		void send_receipts() const;
+		std::size_t get_cantitate() const { return cantitate; };
+		const std::string& get_observatii() const { return observatii; };
+		std::int64_t pret_comanda() const;
+		std::shared_ptr<const Produs> get_produs() const;
 		friend std::ostream& operator<<(std::ostream& os, const Comanda& comanda);
-		
 };

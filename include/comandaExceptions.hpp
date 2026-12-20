@@ -1,7 +1,10 @@
-#include "poserror.hpp"
+#pragma once
 
-class CommandException : public PosError {
+#include "poserror.hpp"
+#include <string>
+
+class ComandaException : public PosError {
 	public:
-		CommandException(const std::string& message)
-			: PosError("[CommandException] " + message) {};
+		ComandaException(const std::string& message)
+			: PosError("[ComandaException] " + message) {};
 };
