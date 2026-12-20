@@ -24,6 +24,8 @@ The smoke fixture is `tests/smoke.ops`. No lint command or linter configuration 
 
 ## Architecture and data flow
 
+Sources live in `src/` (`.cpp`) and headers in the flat `include/` directory (`.hpp`). Console operations derive from `Operation`; `Comanda` is the restaurant order.
+
 Keep the application divided by responsibility: startup loads the read-only product catalog and wires dependencies; the CLI parses each input line and invokes table/order operations; table management owns active-table state and order history; order logic owns items, quantities, notes, and totals; a printing subsystem filters and formats kitchen, bar, and receipt documents. Printing is asynchronous: accepted jobs go to a worker/queue, results are reported back to the CLI, and shutdown drains accepted work before exiting.
 
 Prefer clear boundaries between these components over putting domain rules in the input parser or file-writing code. The printer/destination boundary is a natural place for the required justified use of runtime polymorphism; avoid adding abstractions without a domain need.

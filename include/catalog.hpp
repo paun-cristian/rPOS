@@ -1,19 +1,22 @@
 #pragma once
 
-#include <fstream>
-#include "produs.hpp"
-#include "catalogExceptions.hpp"
+#include <cstddef>
+#include <memory>
+#include <string>
 #include <vector>
 
-#define MAX_PRODUSE 128
-
-const std::vector<std::string> MENU_HEADER
-	= {"id", "nume", "categorie", "pret", "disponibilitate"}; 
+#include "produs.hpp"
+#include "catalogExceptions.hpp"
+#include "error_printer.hpp"
 
 class Catalog {
-	std::vector<Produs> produse;
+	ErrorPrinter& errors {StderrErrorPrinter().get_instance()};
+	std::vector<std::shared_ptr<const Produs>> produse;
+	Catalog(const std::string& menu_path);
+
 	public:
-		Catalog() = default;
-		Catalog(const std::string& menu_path);
-		~Catalog() = default;
+		static Catalog& get_instance(const std::string& menu_path);
+		std::shared_ptr<const Produs> get_produs(std::size_t id) const;
+		std::vector<std::shared_ptr<const Produs>> get_produse() const;
+		void list_menu() const;
 };

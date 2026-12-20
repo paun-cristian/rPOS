@@ -1,4 +1,7 @@
+#pragma once
+
 #include "poserror.hpp"
+#include <string>
 
 class MasaException : public PosError {
 	public:
