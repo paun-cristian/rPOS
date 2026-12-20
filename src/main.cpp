@@ -42,7 +42,7 @@ int process_operations(std::istream& input)
 	return 0;
 }
 
-} // namespace
+}
 
 int main(int argc, char* argv[])
 {
