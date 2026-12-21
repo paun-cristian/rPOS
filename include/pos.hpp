@@ -2,14 +2,14 @@
 
 #include "catalog.hpp"
 #include "masa.hpp"
-#include "error_printer.hpp"
+#include "error_reporter.hpp"
 #include "bon.hpp"
 
 #include <vector>
 
 class POS {
 	private:
-		ErrorPrinter& errors{StderrErrorPrinter().get_instance()};
+		ErrorReporter& errors{StderrErrorReporter().get_instance()};
 		Catalog& catalog;
 		std::vector<Masa> mese{NUMAR_MESE};
 		POS(Catalog& catalog) : catalog(catalog) {};

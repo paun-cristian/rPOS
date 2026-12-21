@@ -1,6 +1,6 @@
 #pragma once
 
-#include "error_printer.hpp"
+#include "error_reporter.hpp"
 #include "produs.hpp"
 #include "result.hpp"
 #include "operation.hpp"
@@ -26,7 +26,7 @@ using MenuRowResult = Result<std::shared_ptr<const Produs>, std::string>;
 
 MenuRowResult parse_menu_row(const std::vector<std::string>& fields);
 
-std::vector<std::shared_ptr<const Produs>> load_menu(std::istream& input, ErrorPrinter& errors);
+std::vector<std::shared_ptr<const Produs>> load_menu(std::istream& input, ErrorReporter& errors);
 
 using OperationRowResult = Result<std::shared_ptr<const OperationInfo>, OperationError>;
 

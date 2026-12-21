@@ -13,12 +13,12 @@ bool contains(const std::string& text, const std::string& part) {
 	return text.find(part) != std::string::npos;
 }
 
-void test_collecting_printer() {
-	CollectingErrorPrinter printer;
-	printer.report("first");
-	printer.report("second");
-	require(printer.messages() == std::vector<std::string>{"first", "second"},
-		"collecting printer should keep messages in order");
+void test_collecting_reporter() {
+	CollectingErrorReporter reporter;
+	reporter.report("first");
+	reporter.report("second");
+	require(reporter.messages() == std::vector<std::string>{"first", "second"},
+		"collecting reporter should keep messages in order");
 }
 
 void test_split_csv_line() {
@@ -103,7 +103,7 @@ void test_parse_menu_row() {
 
 void require_throws_catalog(const std::string& menu_text, const std::string& label) {
 	std::istringstream input{menu_text};
-	CollectingErrorPrinter errors;
+	CollectingErrorReporter errors;
 	try {
 		parser::load_menu(input, errors);
 	} catch (const CatalogException&) {
@@ -118,7 +118,7 @@ void test_load_menu_header() {
 	require_throws_catalog("1,Cafea,drink,1850,true\n", "header missing");
 
 	std::istringstream crlf{"id,name,category,price_cents,available\r\n1,Cafea,drink,1850,true\r\n"};
-	CollectingErrorPrinter errors;
+	CollectingErrorReporter errors;
 	const auto produse = parser::load_menu(crlf, errors);
 	require(produse.size() == 1 && errors.messages().empty(), "load: CRLF file is accepted");
 }
@@ -135,7 +135,7 @@ void test_load_menu_mixed_rows() {
 		"5,Bruschetta,main,1000,true\n"
 		"6,Apa,drink,500,true\n"
 	};
-	CollectingErrorPrinter errors;
+	CollectingErrorReporter errors;
 	const auto produse = parser::load_menu(input, errors);
 
 	require(produse.size() == 3, "load: only valid rows are kept, got " + std::to_string(produse.size()));
@@ -155,7 +155,7 @@ void test_load_menu_mixed_rows() {
 
 int main() {
 	try {
-		test_collecting_printer();
+		test_collecting_reporter();
 		test_split_csv_line();
 		test_parse_positive_integer();
 		test_parse_bool();

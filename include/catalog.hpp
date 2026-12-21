@@ -7,10 +7,10 @@
 
 #include "produs.hpp"
 #include "catalogExceptions.hpp"
-#include "error_printer.hpp"
+#include "error_reporter.hpp"
 
 class Catalog {
-	ErrorPrinter& errors {StderrErrorPrinter().get_instance()};
+	ErrorReporter& errors {StderrErrorReporter().get_instance()};
 	std::vector<std::shared_ptr<const Produs>> produse;
 	Catalog(const std::string& menu_path);
 
