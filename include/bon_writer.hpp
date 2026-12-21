@@ -7,10 +7,10 @@
 
 class BonWriter {
 	private:
-		std::filesystem::path& app_path;
-		explicit BonWriter(std::filesystem::path& app_path) : app_path(app_path) {};
+		const std::filesystem::path& app_path;
+		explicit BonWriter(const std::filesystem::path& app_path) : app_path(app_path) {};
 	public:
-		static BonWriter create(std::filesystem::path& app_path) {
+		static BonWriter& create(const std::filesystem::path& app_path) {
 			static BonWriter instance(app_path);
 			return instance;
 		};

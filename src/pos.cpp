@@ -1,8 +1,8 @@
 #include "pos.hpp"
 
-POS& POS::get_instance(const std::string& menu_path) {
+POS& POS::get_instance(const std::string& menu_path, const std::filesystem::path& app_path) {
 	try {
-		static POS instance(Catalog::get_instance(menu_path));
+		static POS instance(Catalog::get_instance(menu_path), app_path);
 		return instance;
 	} catch (const std::exception& e) {
 		throw std::runtime_error("Eroare la crearea instantei POS: " + std::string(e.what()));
@@ -40,8 +40,7 @@ void POS::close_table(size_t id) {
 }
 
 void POS::add_item(size_t table_id, std::shared_ptr<const Produs> produs, size_t quantity, const std::string& details) {
-	Comanda comanda(produs, quantity, details);
-	mese[table_id].adauga_comanda(comanda);
+	mese[table_id].adauga_produs(produs, quantity, details);
 }
 
 void POS::show_table(size_t id) {
@@ -50,7 +49,9 @@ void POS::show_table(size_t id) {
 
 void POS::send_order(size_t id) {
 	// Implementarea trimiterii comenzii către bucătărie sau bar
-	mese[id].trimite_comanda();
+	const Comanda& comanda = mese[id].trimite_comanda();
+	auto bonuri = creeaza_bonuri_comanda(comanda, id);
+	(void)bonuri;
 	std::cout << "Comanda pentru masa " << id << " a fost trimisa.\n";
 }
 

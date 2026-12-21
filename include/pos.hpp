@@ -4,6 +4,7 @@
 #include "masa.hpp"
 #include "error_reporter.hpp"
 #include "bon.hpp"
+#include "bon_writer.hpp"
 
 #include <vector>
 
@@ -11,11 +12,15 @@ class POS {
 	private:
 		ErrorReporter& errors{StderrErrorReporter().get_instance()};
 		Catalog& catalog;
+		BonWriter& bon_writer;
 		std::vector<Masa> mese{NUMAR_MESE};
-		POS(Catalog& catalog) : catalog(catalog) {};
+		POS(Catalog& catalog, const std::filesystem::path& app_path)
+			: catalog(catalog), bon_writer(BonWriter::create(app_path)) {};
 	public:
+		POS(const POS&) = delete;
 		POS& operator=(const POS&) = delete;
-		static POS& get_instance(const std::string& menu_path);
+		static POS& get_instance(const std::string& menu_path,
+			const std::filesystem::path& app_path);
 		Masa& get_masa(size_t id);
 		void list_menu();
 		void list_tables();

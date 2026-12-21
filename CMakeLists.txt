@@ -8,10 +8,12 @@ set(CMAKE_CXX_EXTENSIONS OFF)
 add_executable(rpos src/main.cpp)
 
 add_library(rpos_domain STATIC
+	src/bon.cpp
 	src/catalog.cpp
 	src/comanda.cpp
 	src/masa.cpp
 	src/parser.cpp
+	src/pozitie_comanda.cpp
 	src/produs.cpp
 )
 target_include_directories(rpos_domain PUBLIC include)
@@ -24,6 +26,9 @@ target_link_libraries(menu_parser_tests PRIVATE rpos_domain)
 
 add_executable(catalog_load_tests tests/catalog_load_tests.cpp)
 target_link_libraries(catalog_load_tests PRIVATE rpos_domain)
+
+add_executable(order_tests tests/order_tests.cpp)
+target_link_libraries(order_tests PRIVATE rpos_domain)
 
 enable_testing()
 add_test(
@@ -41,4 +46,8 @@ add_test(
 add_test(
 	NAME catalog_load_invalid_rows
 	COMMAND catalog_load_tests "${CMAKE_CURRENT_SOURCE_DIR}/tests/menu_invalid_rows.csv"
+)
+add_test(
+	NAME order_rules
+	COMMAND order_tests
 )
