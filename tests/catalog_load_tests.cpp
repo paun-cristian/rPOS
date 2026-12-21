@@ -11,7 +11,7 @@ int main(int argc, char* argv[]) {
 	}
 
 	try {
-		CollectingErrorPrinter errors;
+		CollectingErrorReporter errors;
 
 		bool threw = false;
 		try {

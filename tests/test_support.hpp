@@ -1,12 +1,12 @@
 #pragma once
 
-#include "error_printer.hpp"
+#include "error_reporter.hpp"
 
 #include <stdexcept>
 #include <string>
 #include <vector>
 
-class CollectingErrorPrinter : public ErrorPrinter {
+class CollectingErrorReporter : public ErrorReporter {
 	public:
 		void report(const std::string& message) override {
 			messages_.push_back(message);

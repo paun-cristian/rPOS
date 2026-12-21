@@ -104,7 +104,7 @@ MenuRowResult parse_menu_row(const std::vector<std::string>& fields) {
 		static_cast<std::size_t>(*id), name, category, *price, *available);
 }
 
-std::vector<std::shared_ptr<const Produs>> load_menu(std::istream& input, ErrorPrinter& errors) {
+std::vector<std::shared_ptr<const Produs>> load_menu(std::istream& input, ErrorReporter& errors) {
 	std::string line;
 	if (input.bad()) {
 		throw CatalogException("Failed to read menu");

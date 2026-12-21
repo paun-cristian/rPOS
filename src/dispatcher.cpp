@@ -1,6 +1,6 @@
 #include "dispatcher.hpp"
 
-Dispatcher& Dispatcher::get_instance(ErrorPrinter& errors, POS& pos) {
+Dispatcher& Dispatcher::get_instance(ErrorReporter& errors, POS& pos) {
 	static Dispatcher instance(errors, pos);
 	instance.build_dispatch_table();
 	return instance;

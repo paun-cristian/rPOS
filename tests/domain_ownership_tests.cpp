@@ -1,7 +1,7 @@
 #include "bon.hpp"
 #include "catalog.hpp"
 #include "comanda.hpp"
-#include "error_printer.hpp"
+#include "error_reporter.hpp"
 
 #include <iostream>
 #include <stdexcept>
@@ -35,7 +35,7 @@ int main(int argc, char* argv[]) {
 
 	try {
 		const std::string menu_path{argv[1]};
-		StderrErrorPrinter errors;
+		StderrErrorReporter errors;
 		const auto& catalog = Catalog::get_instance(menu_path, errors);
 		auto produs = catalog.get_produs(1);
 		require(static_cast<bool>(produs), "catalog lookup did not find product 1");
