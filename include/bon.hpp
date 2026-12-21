@@ -1,6 +1,7 @@
 #pragma once
 
 #include "produs.hpp"
+#include "comanda.hpp"
 #include "bonException.hpp"
 
 #include <filesystem>
@@ -16,7 +17,7 @@ enum class PaymentMethod {
 struct LinieBon {
 	std::shared_ptr<const Produs> produs;
 	std::size_t cantitate;
-	std::string& observatii;
+	std::string observatii;
 
 	std::int64_t total() const { return produs->get_pret() * static_cast<std::int64_t>(cantitate); }
 	friend std::ostream& operator<<(std::ostream& os, const LinieBon& linie) {
@@ -42,6 +43,8 @@ class Bon {
 			return get_subdirectory_path() / file_name();
 		};
 		virtual ~Bon() = default;
+		bool gol() const { return items.empty(); };
+		const std::vector<LinieBon>& get_items() const { return items; };
 		virtual std::string subdirectory() const = 0;
 		virtual std::string file_name() const = 0;
 		friend std::ostream& operator<<(std::ostream& os, const Bon& bon) {
@@ -56,7 +59,7 @@ class BonBar : public Bon {
 	private:
 		std::size_t order_id{0};
 	public:
-		explicit BonBar(std::vector<std::shared_ptr<const Produs>> items_received);
+		explicit BonBar(const Comanda& comanda, std::size_t table_id);
 		std::string subdirectory() const override { return "bar"; };
 		std::string file_name() const override {
 			return std::string("table_") + std::to_string(table_id)
@@ -68,7 +71,7 @@ class BonBucatarie : public Bon {
 	private:
 		std::size_t order_id{0};
 	public:
-		explicit BonBucatarie(std::vector<std::shared_ptr<const Produs>> items_received);
+		explicit BonBucatarie(const Comanda& comanda, std::size_t table_id);
 		std::string subdirectory() const override { return "kitchen"; };
 		std::string file_name() const override {
 			return std::string("table_") + std::to_string(table_id)
@@ -87,3 +90,5 @@ class BonPlata : public Bon {
 				+ std::string("_receipt");
 		};
 };
+
+std::vector<std::unique_ptr<const Bon>> creeaza_bonuri_comanda(const Comanda& comanda, std::size_t table_id);
