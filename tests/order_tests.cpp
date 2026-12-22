@@ -89,18 +89,18 @@ void test_masa() {
 	require_throws<MasaException>([&] { masa.trimite_comanda(); }, "send with no current order");
 
 	require_throws<ComandaException>([&] { masa.adauga_produs(indisponibil, 1, ""); }, "unavailable product");
-	require(masa.get_comanda_curenta() == nullptr, "rejected product leaves no empty order");
+	require(masa.get_comanda_curenta() == std::nullopt, "rejected product leaves no empty order");
 
 	masa.adauga_produs(pizza, 1, "");
 	masa.adauga_produs(cola, 2, "");
-	require(masa.get_comanda_curenta() != nullptr, "current order exists");
+	require(masa.get_comanda_curenta() != std::nullopt, "current order exists");
 	require(masa.get_comanda_curenta()->get_id() == 1, "first order has id 1, rejected add consumed no id");
 	require(masa.get_comanda_curenta()->get_pozitii().size() == 2, "both adds in the same order");
 	require(!masa.payment_available(), "no receipt while an order is unsent");
 
 	const Comanda& trimisa = masa.trimite_comanda();
 	require(trimisa.get_id() == 1 && trimisa.is_trimisa(), "sent order returned");
-	require(masa.get_comanda_curenta() == nullptr, "no current order after send");
+	require(masa.get_comanda_curenta() == std::nullopt, "no current order after send");
 	require(masa.payment_available(), "receipt possible after send");
 
 	masa.adauga_produs(tiramisu, 1, "");
@@ -114,6 +114,17 @@ void test_masa() {
 	require(alta.get_comanda_curenta()->get_id() == 1, "other table has its own order ids");
 	require(alta.get_total_plata() == 500, "other table total is independent");
 	require(masa.get_total_plata() == 3200 + 2 * 900 + 2200, "first table total unchanged");
+
+	Masa reutilizata;
+	reutilizata.deschide(3);
+	reutilizata.adauga_produs(pizza, 1, "");
+	reutilizata.trimite_comanda();
+	reutilizata.inchide();
+	reutilizata.deschide(3);
+	require(reutilizata.get_comenzi_trimise().empty(), "reopened table has no old orders");
+	require(reutilizata.get_total_plata() == 0, "reopened table total is reset");
+	reutilizata.adauga_produs(cola, 1, "");
+	require(reutilizata.get_comanda_curenta()->get_id() == 1, "reopened table restarts order ids at 1");
 }
 
 void test_bonuri() {

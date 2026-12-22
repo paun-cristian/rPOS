@@ -2,9 +2,11 @@
 
 #include "pozitie_comanda.hpp"
 #include "comandaExceptions.hpp"
+#include "format_price.hpp"
 #include <cstddef>
 #include <cstdint>
 #include <memory>
+#include <ostream>
 #include <string>
 #include <vector>
 
@@ -23,12 +25,12 @@ class Comanda {
 		bool is_trimisa() const { return trimisa; };
 		bool empty() const { return pozitii.empty(); };
 		const std::vector<PozitieComanda>& get_pozitii() const { return pozitii; };
-		void list_comanda() const {
-			std::cout << "Comanda " << id << " ("
-					  << (trimisa ? "trimisa" : "netrimisa") << ")\n";
+		void list_comanda(std::ostream& out) const {
+			out << "Comanda " << id << " ("
+				<< (trimisa ? "trimisa" : "netrimisa") << ")\n";
 			for (const auto& pozitie : pozitii) {
-				pozitie.list_comanda();
+				pozitie.list_comanda(out);
 			}
-			std::cout << "Total comanda " << id << ": " << total() / 100.0 << "\n";
+			out << "Total comanda " << id << ": " << format_price(total()) << "\n";
 		};
 };

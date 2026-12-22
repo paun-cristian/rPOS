@@ -1,4 +1,5 @@
 #include "pozitie_comanda.hpp"
+#include "format_price.hpp"
 #include <iostream>
 #include <utility>
 
@@ -53,14 +54,14 @@ std::ostream& operator<<(std::ostream& os, const PozitieComanda& pozitie) {
 	return os;
 }
 
-void PozitieComanda::list_comanda() const {
+void PozitieComanda::list_comanda(std::ostream& out) const {
 	if (!produs) {
 		throw ComandaException("Produsul nu poate fi null");
 	}
 
-	std::cout << "\nProdus: " << produs->get_nume()
-			  << ", Cantitate: " << cantitate
-			  << ", Observatii: " << observatii
-			  << ", Pret total: " << total() / 100.0
-			  << "\n";
+	out << "Produs: " << produs->get_nume()
+		<< ", Cantitate: " << cantitate
+		<< ", Observatii: " << observatii
+		<< ", Pret total: " << format_price(total())
+		<< "\n";
 }

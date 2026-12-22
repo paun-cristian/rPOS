@@ -46,4 +46,13 @@ class Result {
 			}
 			return std::get<Err<E>>(data).value;
 		}
+
+		friend std::ostream& operator<<(std::ostream& os, const Result<T, E>& result) {
+			if (result.is_ok()) {
+				os << result.value();
+			} else {
+				os << result.error();
+			}
+			return os;
+		}
 };

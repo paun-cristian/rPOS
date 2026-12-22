@@ -18,7 +18,7 @@ class PozitieComanda {
 		PozitieComanda(std::shared_ptr<const Produs> produs_primit, std::size_t cantitate_primita,
 			const std::string& observatii_primite);
 		~PozitieComanda() = default;
-		void list_comanda() const;
+		void list_comanda(std::ostream& out) const;
 		std::size_t get_cantitate() const { return cantitate; };
 		const std::string& get_observatii() const { return observatii; };
 		std::int64_t total() const;

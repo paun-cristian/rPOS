@@ -1,11 +1,12 @@
 #include "catalog.hpp"
+#include "format_price.hpp"
 #include "parser.hpp"
 
 #include <algorithm>
 #include <fstream>
 #include <memory>
 
-Catalog::Catalog(const std::string& menu_path) {
+Catalog::Catalog(const std::string& menu_path, ErrorReporter& errors) {
 	if (menu_path.empty()) {
 		throw CatalogException("Calea catre fisierul de meniu nu poate fi vida");
 	}
@@ -18,8 +19,8 @@ Catalog::Catalog(const std::string& menu_path) {
 	produse = parser::load_menu(menu_file, errors);
 }
 
-Catalog& Catalog::get_instance(const std::string& menu_path) {
-	static Catalog instance(menu_path);
+Catalog& Catalog::get_instance(const std::string& menu_path, ErrorReporter& errors) {
+	static Catalog instance(menu_path, errors);
 	return instance;
 }
 
@@ -42,14 +43,14 @@ std::vector<std::shared_ptr<const Produs>> Catalog::get_produse() const {
 	return produse;
 }
 
-void Catalog::list_menu() const {
-	std::cout << "Meniu:\n";
+void Catalog::list_menu(std::ostream& out) const {
+	out << "Meniu:\n";
 	for (const auto& produs : produse) {
-		std::cout << "ID: " << produs->get_id()
-				  << ", Nume: " << produs->get_nume()
-				  << ", Categorie: " << produs->get_categorie_str()
-				  << ", Pret: " << produs->get_pret() / 100.0
-				  << ", Disponibilitate: " << (produs->is_disponibil() ? "Da" : "Nu")
-				  << "\n";
+		out << "ID: " << produs->get_id()
+			<< ", Nume: " << produs->get_nume()
+			<< ", Categorie: " << produs->get_categorie_str()
+			<< ", Pret: " << format_price(produs->get_pret())
+			<< ", Disponibilitate: " << (produs->is_disponibil() ? "Da" : "Nu")
+			<< "\n";
 	}
 }

@@ -170,6 +170,7 @@ std::vector<std::string> split_operation_line(std::string_view line) {
 		++count;
 	}
 
+	fields.emplace_back(line.substr(start));
 	return fields;
 	// while (true) {
 	// 	const std::size_t end = line.find(' ', start);
@@ -195,7 +196,7 @@ OperationRowResult parse_operation(std::string_view line) {
 		return make_err(OperationError::InvalidArguments);
 	}
 
-	if (fields[0] == "open_table") {
+	if (fields[0] == "open-table") {
 		if (fields.size() != 2) {
 			return make_err(OperationError::InvalidArguments);
 		}
@@ -205,15 +206,14 @@ OperationRowResult parse_operation(std::string_view line) {
 		}
 		info.name = fields[0];
 		info.args = OpenTableArgs{static_cast<std::size_t>(*table_id)};
-	} else if (fields[0] == "add_item") {
-		if (fields.size() != 5) {
+	} else if (fields[0] == "add-item") {
+		if (fields.size() != 4 && fields.size() != 5) {
 			return make_err(OperationError::InvalidArguments);
 		}
 		auto table_id = parse_positive_integer(fields[1]);
 		auto product_id = parse_positive_integer(fields[2]);
 		auto quantity = parse_positive_integer(fields[3]);
-		const std::string& details = fields[4];
-		if (!table_id || !product_id || !quantity || details.empty()) {
+		if (!table_id || !product_id || !quantity) {
 			return make_err(OperationError::InvalidArguments);
 		}
 		info.name = fields[0];
@@ -221,9 +221,9 @@ OperationRowResult parse_operation(std::string_view line) {
 			static_cast<std::size_t>(*table_id),
 			static_cast<std::size_t>(*product_id),
 			static_cast<std::size_t>(*quantity),
-			details,
+			fields.size() == 5 ? fields[4] : std::string(),
 		};
-	} else if (fields[0] == "print_receipt") {
+	} else if (fields[0] == "print-receipt") {
 		if (fields.size() != 3) {
 			return make_err(OperationError::InvalidArguments);
 		}
@@ -240,7 +240,7 @@ OperationRowResult parse_operation(std::string_view line) {
 		} else {
 			return make_err(OperationError::InvalidArguments);
 		}
-	} else if (fields[0] == "close_table") {
+	} else if (fields[0] == "close-table") {
 		if (fields.size() != 2) {
 			return make_err(OperationError::InvalidArguments);
 		}
@@ -250,7 +250,21 @@ OperationRowResult parse_operation(std::string_view line) {
 		}
 		info.name = fields[0];
 		info.args = CloseTableArgs{static_cast<std::size_t>(*table_id)};
-	} else if (fields[0] == "list_menu" || fields[0] == "list_tables" || fields[0] == "show_table" || fields[0] == "send_order") {
+	} else if (fields[0] == "show-table" || fields[0] == "send-order") {
+		if (fields.size() != 2) {
+			return make_err(OperationError::InvalidArguments);
+		}
+		auto table_id = parse_positive_integer(fields[1]);
+		if (!table_id) {
+			return make_err(OperationError::InvalidArguments);
+		}
+		info.name = fields[0];
+		if (fields[0] == "show-table") {
+			info.args = ShowTableArgs{static_cast<std::size_t>(*table_id)};
+		} else {
+			info.args = SendOrderArgs{static_cast<std::size_t>(*table_id)};
+		}
+	} else if (fields[0] == "list-menu" || fields[0] == "list-tables") {
 		if (fields.size() != 1) {
 			return make_err(OperationError::InvalidArguments);
 		}
