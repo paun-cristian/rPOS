@@ -37,11 +37,14 @@ BonBucatarie::BonBucatarie(const Comanda& comanda, std::size_t table_id) : order
 	});
 }
 
-BonPlata::BonPlata(PaymentMethod payment_method, BonPlata& bp, BonBucatarie& bb)
-	: payment_method(payment_method) {
-	// Implementation for BonPlata constructor
+BonPlata::BonPlata(const Comanda& comanda, std::size_t table_id, PaymentMethod payment_method)
+	: payment_method(payment_method)
+{
+	this->table_id = table_id;
+	for (const auto& pozitie : comanda.get_pozitii()) {
+		items.push_back(LinieBon{pozitie.get_produs(), pozitie.get_cantitate(), pozitie.get_observatii()});
+	}
 }
-
 std::vector<std::unique_ptr<const Bon>> creeaza_bonuri_comanda(const Comanda& comanda, std::size_t table_id) {
 	std::vector<std::unique_ptr<const Bon>> bonuri;
 

@@ -83,7 +83,7 @@ class BonPlata : public Bon {
 	private:
 		PaymentMethod payment_method;
 	public:
-		explicit BonPlata(PaymentMethod payment_method, BonPlata& bp, BonBucatarie& bb);
+		BonPlata(const Comanda& comanda, std::size_t table_id, PaymentMethod payment_method);
 		std::string subdirectory() const override { return "receipts"; };
 		std::string file_name() const override {
 			return std::string("table_") + std::to_string(table_id)

@@ -4,71 +4,75 @@
 #include <variant>
 #include "pos.hpp"
 #include "bon.hpp"
+#include "result.hpp"
 
 struct SendOrderArgs { std::size_t table_id; };
 struct ShowTableArgs { std::size_t table_id; };
 struct OpenTableArgs { std::size_t table_id; };
 struct CloseTableArgs { std::size_t table_id; };
 struct AddItemArgs { std::size_t table_id, product_id, quantity; std::string details; };
-struct PrintReceiptArgs { std::size_t table_id; PaymentMethod payment; }; //todo add payment method
+struct PrintReceiptArgs { std::size_t table_id; PaymentMethod payment; };
 struct NoArgs {};
 
-using OperationArgs = std::variant<OpenTableArgs, CloseTableArgs, AddItemArgs, PrintReceiptArgs, NoArgs>;
+using OperationArgs = std::variant<OpenTableArgs, CloseTableArgs, AddItemArgs, PrintReceiptArgs,
+	SendOrderArgs, ShowTableArgs, NoArgs>;
 
 struct OperationInfo {
 	std::string name;
 	OperationArgs args;
 };
 
+using OperationResult = Result<std::string, std::string>;
+
 class Operation {
 	public:
-		virtual void execute(POS& pos, const std::string& args) = 0;
+		virtual OperationResult execute(POS& pos, const OperationArgs& args) = 0;
 		virtual ~Operation() = default;
 };
 
 class ListMenuOperation : public Operation {
 	public:
-		void execute(POS& pos, const std::string& args) override;
+		OperationResult execute(POS& pos, const OperationArgs& args) override;
 };
 
 class ListTablesOperation : public Operation {
 	public:
-		void execute(POS& pos, const std::string& args) override;
+		OperationResult execute(POS& pos, const OperationArgs& args) override;
 };
 
 class AddItemOperation : public Operation {
 	public:
-		void execute(POS& pos, const std::string& args) override;
+		OperationResult execute(POS& pos, const OperationArgs& args) override;
 };
 
 class ShowTableOperation : public Operation {
 	public:
-		void execute(POS& pos, const std::string& args) override;
+		OperationResult execute(POS& pos, const OperationArgs& args) override;
 };
 
 class SendOrderOperation : public Operation {
 	public:
-		void execute(POS& pos, const std::string& args) override;
+		OperationResult execute(POS& pos, const OperationArgs& args) override;
 };
 
 class PrintReceiptOperation : public Operation {
 	public:
-		void execute(POS& pos, const std::string& args) override;
+		OperationResult execute(POS& pos, const OperationArgs& args) override;
 };
 
 class OpenTableOperation : public Operation {
 	public:
-		void execute(POS& pos, const std::string& args) override;
+		OperationResult execute(POS& pos, const OperationArgs& args) override;
 };
 
 class CloseTableOperation : public Operation {
 	public:
-		void execute(POS& pos, const std::string& args) override;
+		OperationResult execute(POS& pos, const OperationArgs& args) override;
 };
 
 class ExitOperation : public Operation {
 	public:
-		void execute(POS& pos, const std::string& args) override;
+		OperationResult execute(POS& pos, const OperationArgs& args) override;
 };
 
 enum class OperationError {
@@ -76,4 +80,3 @@ enum class OperationError {
 	InvalidArguments,
 	ExecutionFailed,
 };
-

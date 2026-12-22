@@ -1,13 +1,15 @@
+#pragma once
+
 #include "bon.hpp"
 #include "result.hpp"
-#include "error_reporter.hpp"
 
+#include <filesystem>
 #include <fstream>
 
 
 class BonWriter {
 	private:
-		const std::filesystem::path& app_path;
+		const std::filesystem::path app_path;
 		explicit BonWriter(const std::filesystem::path& app_path) : app_path(app_path) {};
 	public:
 		static BonWriter& create(const std::filesystem::path& app_path) {
