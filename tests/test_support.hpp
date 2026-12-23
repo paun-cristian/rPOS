@@ -2,6 +2,7 @@
 
 #include "error_reporter.hpp"
 
+#include <functional>
 #include <stdexcept>
 #include <string>
 #include <vector>
@@ -18,7 +19,17 @@ class CollectingErrorReporter : public ErrorReporter {
 };
 
 inline void require(bool condition, const std::string& message) {
-	if (!condition) {
+	if (condition == false) {
 		throw std::runtime_error(message);
 	}
+}
+
+template <typename E> // Verify that the provided action throws correctly an exception of type E
+void require_throws(const std::function<void()>& action, const std::string& message) {
+	try {
+		action();
+	} catch (const E&) {
+		return;
+	}
+	throw std::runtime_error("expected exception: " + message);
 }

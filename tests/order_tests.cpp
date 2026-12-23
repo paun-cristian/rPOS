@@ -2,30 +2,13 @@
 #include "comanda.hpp"
 #include "masa.hpp"
 #include "pozitie_comanda.hpp"
+#include "test_support.hpp"
 
-#include <functional>
 #include <iostream>
 #include <memory>
-#include <stdexcept>
 #include <string>
 
 namespace {
-
-void require(bool condition, const std::string& message) {
-	if (!condition) {
-		throw std::runtime_error(message);
-	}
-}
-
-template <typename E>
-void require_throws(const std::function<void()>& action, const std::string& message) {
-	try {
-		action();
-	} catch (const E&) {
-		return;
-	}
-	throw std::runtime_error("expected exception: " + message);
-}
 
 std::shared_ptr<const Produs> produs(std::size_t id, const std::string& nume, CategorieProdus categorie,
 	std::int64_t pret, bool disponibil = true)
@@ -94,8 +77,8 @@ void test_masa() {
 	masa.adauga_produs(pizza, 1, "");
 	masa.adauga_produs(cola, 2, "");
 	require(masa.get_comanda_curenta() != std::nullopt, "current order exists");
-	require(masa.get_comanda_curenta()->get_id() == 1, "first order has id 1, rejected add consumed no id");
-	require(masa.get_comanda_curenta()->get_pozitii().size() == 2, "both adds in the same order");
+	require(masa.get_comanda_curenta().value().get_id() == 1, "first order has id 1, rejected add consumed no id");
+	require(masa.get_comanda_curenta().value().get_pozitii().size() == 2, "both adds in the same order");
 	require(!masa.payment_available(), "no receipt while an order is unsent");
 
 	const Comanda& trimisa = masa.trimite_comanda();
@@ -104,14 +87,14 @@ void test_masa() {
 	require(masa.payment_available(), "receipt possible after send");
 
 	masa.adauga_produs(tiramisu, 1, "");
-	require(masa.get_comanda_curenta()->get_id() == 2, "next add after send creates order 2");
+	require(masa.get_comanda_curenta().value().get_id() == 2, "next add after send creates order 2");
 	require(masa.get_total_plata() == 3200 + 2 * 900 + 2200, "table total includes the unsent order");
 	require(!masa.payment_available(), "no receipt with a new unsent order");
 
 	Masa alta;
 	alta.deschide(2);
 	alta.adauga_produs(apa, 1, "");
-	require(alta.get_comanda_curenta()->get_id() == 1, "other table has its own order ids");
+	require(alta.get_comanda_curenta().value().get_id() == 1, "other table has its own order ids");
 	require(alta.get_total_plata() == 500, "other table total is independent");
 	require(masa.get_total_plata() == 3200 + 2 * 900 + 2200, "first table total unchanged");
 
@@ -119,12 +102,14 @@ void test_masa() {
 	reutilizata.deschide(3);
 	reutilizata.adauga_produs(pizza, 1, "");
 	reutilizata.trimite_comanda();
+	require_throws<MasaException>([&] { reutilizata.inchide(); }, "close with sent orders needs a receipt");
+	reutilizata.marcheaza_nota_emisa();
 	reutilizata.inchide();
 	reutilizata.deschide(3);
 	require(reutilizata.get_comenzi_trimise().empty(), "reopened table has no old orders");
 	require(reutilizata.get_total_plata() == 0, "reopened table total is reset");
 	reutilizata.adauga_produs(cola, 1, "");
-	require(reutilizata.get_comanda_curenta()->get_id() == 1, "reopened table restarts order ids at 1");
+	require(reutilizata.get_comanda_curenta().value().get_id() == 1, "reopened table restarts order ids at 1");
 }
 
 void test_bonuri() {

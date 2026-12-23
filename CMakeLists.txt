@@ -15,7 +15,12 @@ add_library(rpos_domain STATIC
 	src/parser.cpp
 	src/pozitie_comanda.cpp
 	src/produs.cpp
+	src/pos.cpp
 )
+
+find_package(Threads REQUIRED)
+target_link_libraries(Threads::Threads)
+
 target_include_directories(rpos_domain PUBLIC include)
 
 add_executable(domain_ownership_tests tests/domain_ownership_tests.cpp)
