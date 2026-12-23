@@ -2,20 +2,10 @@
 #include "catalog.hpp"
 #include "comanda.hpp"
 #include "pozitie_comanda.hpp"
+#include "test_support.hpp"
 
 #include <iostream>
-#include <stdexcept>
 #include <string>
-
-namespace {
-
-void require(bool condition, const std::string& message) {
-	if (!condition) {
-		throw std::runtime_error(message);
-	}
-}
-
-}
 
 int main(int argc, char* argv[]) {
 	if (argc != 2) {
