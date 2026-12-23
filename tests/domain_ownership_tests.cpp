@@ -14,7 +14,7 @@ int main(int argc, char* argv[]) {
 	}
 
 	try {
-		const std::string menu_path{argv[1]};
+		const std::filesystem::path menu_path{argv[1]};
 		StderrErrorReporter errors;
 		const auto& catalog = Catalog::get_instance(menu_path, errors);
 		auto produs = catalog.get_produs(1);

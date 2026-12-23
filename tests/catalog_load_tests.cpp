@@ -21,7 +21,7 @@ int main(int argc, char* argv[]) {
 		}
 		require(threw, "missing menu file should throw CatalogException");
 
-		const std::string menu_path{argv[1]};
+		const std::filesystem::path menu_path{argv[1]};
 		const auto& catalog = Catalog::get_instance(menu_path, errors);
 
 		for (std::size_t id : {1, 3, 4}) {

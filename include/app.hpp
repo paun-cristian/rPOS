@@ -4,6 +4,20 @@
 #include "dispatcher.hpp"
 #include "parser.hpp"
 #include "print_service.hpp"
+#include "result.hpp"
+
+#include <filesystem>
+#include <string>
+
+struct AppPaths {
+	std::filesystem::path menu_path;
+	std::filesystem::path app_path;
+};
+
+namespace app {
+	Result<AppPaths, std::string> parse_args(int argc, char* argv[]);
+	int run(int argc, char* argv[]);
+}
 
 struct Credentials {
 	std::string username{"admin"};
@@ -19,9 +33,9 @@ class APP {
 		POS& pos;
 		Dispatcher& dispatcher;
 		const std::filesystem::path app_path;
-		const std::string menu_path;
+		const std::filesystem::path menu_path;
 
-		APP(const std::string& menu_path, const std::filesystem::path& app_path)
+		APP(const std::filesystem::path& menu_path, const std::filesystem::path& app_path)
 			: print_service(PrintService::get_instance(BonWriter::create(app_path),
 				app_path / "printers" / "errors.log")),
 			pos(POS::get_instance(menu_path, errors, print_service)),
@@ -33,7 +47,7 @@ class APP {
 		APP(const APP&) = delete;
 		APP& operator=(const APP&) = delete;
 		
-		static APP& get_instance(const std::string& menu_path, const std::filesystem::path& app_path) {
+		static APP& get_instance(const std::filesystem::path& menu_path, const std::filesystem::path& app_path) {
 			static APP instance(menu_path, app_path);
 			return instance;
 		};

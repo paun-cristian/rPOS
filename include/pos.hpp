@@ -20,7 +20,7 @@ class POS {
 		POS(const POS&) = delete;
 		POS& operator=(const POS&) = delete;
 		
-		static POS& get_instance(const std::string& menu_path, ErrorReporter& errors,
+		static POS& get_instance(const std::filesystem::path& menu_path, ErrorReporter& errors,
 			PrintService& print_service);
 		Masa& get_masa(size_t id);
 		std::shared_ptr<const Produs> get_produs(size_t id) const { return catalog.get_produs(id); };

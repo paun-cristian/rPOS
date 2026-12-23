@@ -6,20 +6,20 @@
 #include <fstream>
 #include <memory>
 
-Catalog::Catalog(const std::string& menu_path, ErrorReporter& errors) {
+Catalog::Catalog(const std::filesystem::path& menu_path, ErrorReporter& errors) {
 	if (menu_path.empty()) {
 		throw CatalogException("Calea catre fisierul de meniu nu poate fi vida");
 	}
 
 	std::ifstream menu_file{menu_path};
 	if (!menu_file) {
-		throw CatalogException("Nu se poate deschide fisierul de meniu: " + menu_path);
+		throw CatalogException("Nu se poate deschide fisierul de meniu: " + menu_path.string());
 	}
 
 	produse = parser::load_menu(menu_file, errors);
 }
 
-Catalog& Catalog::get_instance(const std::string& menu_path, ErrorReporter& errors) {
+Catalog& Catalog::get_instance(const std::filesystem::path& menu_path, ErrorReporter& errors) {
 	static Catalog instance(menu_path, errors);
 	return instance;
 }
