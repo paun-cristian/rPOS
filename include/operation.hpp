@@ -1,10 +1,11 @@
 #pragma once
 
-#include <string>
-#include <variant>
 #include "pos.hpp"
 #include "bon.hpp"
 #include "result.hpp"
+
+#include <string>
+#include <variant>
 
 struct SendOrderArgs { std::size_t table_id; };
 struct ShowTableArgs { std::size_t table_id; };
@@ -80,3 +81,21 @@ enum class OperationError {
 	InvalidArguments,
 	ExecutionFailed,
 };
+
+inline std::ostream& operator<<(std::ostream& os, const OperationError& error) {
+	switch (error) {
+		case OperationError::InvalidOperation:
+			os << "InvalidOperation";
+			break;
+		case OperationError::InvalidArguments:
+			os << "InvalidArguments";
+			break;
+		case OperationError::ExecutionFailed:
+			os << "ExecutionFailed";
+			break;
+		default:
+			os << "UnknownError";
+			break;
+	}
+	return os;
+}

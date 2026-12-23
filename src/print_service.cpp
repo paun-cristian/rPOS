@@ -67,8 +67,10 @@ void PrintService::worker_function() {
 }
 
 void PrintService::stop() {
-	std::lock_guard<std::mutex> lock(mutex);
-	is_printing = false;
+	{
+		std::lock_guard<std::mutex> lock(mutex);
+		is_printing = false;
+	}
 	condition.notify_all();
 
 	for (auto& thread : worker_threads) {

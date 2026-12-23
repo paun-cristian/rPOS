@@ -1,6 +1,7 @@
 #pragma once
 
 #include <stdexcept>
+#include <ostream>
 #include <utility>
 #include <variant>
 

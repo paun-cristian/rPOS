@@ -2,7 +2,7 @@
 
 #include <utility>
 
-POS& POS::get_instance(const std::string& menu_path, ErrorReporter& errors,
+POS& POS::get_instance(const std::filesystem::path& menu_path, ErrorReporter& errors,
 	PrintService& print_service) {
 	try {
 		static POS instance(Catalog::get_instance(menu_path, errors), print_service);
