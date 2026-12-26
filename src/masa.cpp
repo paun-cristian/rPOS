@@ -34,6 +34,9 @@ size_t Masa::adauga_produs(std::shared_ptr<const Produs> produs, std::size_t can
 	if (stare == StareMasa::inchisa) {
 		throw MasaException("Masa este inchisa, nu se pot adauga comenzi");
 	}
+	if (nota_emisa) {
+		throw MasaException("Nota de plata a fost emisa, nu se mai pot adauga produse");
+	}
 	if (comanda_curenta) {
 		comanda_curenta->adauga(std::move(produs), cantitate, observatii);
 		return comanda_curenta->get_id();
@@ -61,7 +64,25 @@ std::int64_t Masa::get_total_plata() const {
 	return total;
 }
 
+void Masa::verifica_emitere_nota() const {
+	if (stare == StareMasa::inchisa) {
+		throw MasaException("Masa este inchisa, nu se poate emite nota de plata");
+	}
+	if (comanda_curenta) {
+		throw MasaException("Masa are o comanda netrimisa, nu se poate emite nota de plata");
+	}
+	if (comenzi_trimise.empty()) {
+		throw MasaException("Masa nu are comenzi trimise, nu se poate emite nota de plata");
+	}
+	if (nota_emisa) {
+		throw MasaException("Nota de plata a fost deja emisa pentru aceasta masa");
+	}
+}
+
 void Masa::show_masa(std::ostream& out) const {
+	if (stare == StareMasa::inchisa) {
+		throw MasaException("Masa este inchisa");
+	}
 	out << "Stare: " << (stare == StareMasa::deschisa ? "Deschisa" : "Inchisa") << "\n";
 
 	if (comanda_curenta) {

@@ -76,13 +76,28 @@ void APP::run() {
 			auto result = parser::parse_operation(command);
 			if (result.is_err()) {
 				std::cout << "Eroare la parsarea comenzii: " << result << "\n";
-				continue;
+			} else {
+				auto operation_info = result.value();
+				dispatcher.dispatch(*operation_info);
 			}
-			auto operation_info = result.value();
-			dispatcher.dispatch(*operation_info);
 		} catch (const std::exception& e) {
 			std::cerr << "Eroare la executarea comenzii: " << e.what() << "\n";
 		}
+		report_print_results();
 	}
 	print_service.stop();
+	report_print_results();
+}
+
+void APP::report_print_results() {
+	auto results = print_service.take_results();
+	while (!results.empty()) {
+		const auto& result = results.front();
+		if (result.is_ok()) {
+			std::cout << "Imprimanta: document scris: " << result.value().string() << "\n";
+		} else {
+			errors.report("Imprimanta: eroare: " + result.error());
+		}
+		results.pop();
+	}
 }

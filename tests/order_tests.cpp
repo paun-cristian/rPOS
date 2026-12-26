@@ -6,9 +6,33 @@
 
 #include <iostream>
 #include <memory>
+#include <sstream>
 #include <string>
+#include <vector>
 
 namespace {
+
+void require_throws_with(const std::function<void()>& action, const std::string& expected, const std::string& label) {
+	try {
+		action();
+	} catch (const MasaException& error) {
+		const std::string message = error.what();
+		require(message.find(expected) != std::string::npos,
+			label + ": expected message '" + expected + "', got '" + message + "'");
+		return;
+	}
+	throw std::runtime_error("expected MasaException: " + label);
+}
+
+std::string text(const Bon& bon) {
+	std::ostringstream out;
+	out << bon;
+	return out.str();
+}
+
+bool contains(const std::string& haystack, const std::string& needle) {
+	return haystack.find(needle) != std::string::npos;
+}
 
 std::shared_ptr<const Produs> produs(std::size_t id, const std::string& nume, CategorieProdus categorie,
 	std::int64_t pret, bool disponibil = true)
@@ -136,13 +160,63 @@ void test_bonuri() {
 	require(items[3].produs == tiramisu, "dessert last");
 	require(bucatarie.file_name() == "table_10_order_3", "kitchen file name");
 
-	require(creeaza_bonuri_comanda(comanda, 10).size() == 2, "mixed order gives kitchen and bar bons");
+	require(bon::creeaza_bonuri_comanda(comanda, 10).size() == 2, "mixed order gives kitchen and bar bons");
 
 	Comanda doar_bauturi{1};
 	doar_bauturi.adauga(cola, 1, "");
-	const auto bonuri = creeaza_bonuri_comanda(doar_bauturi, 5);
+	const auto bonuri = bon::creeaza_bonuri_comanda(doar_bauturi, 5);
 	require(bonuri.size() == 1, "drinks-only order gives exactly one bon");
 	require(bonuri[0]->subdirectory() == "bar", "the only bon is the bar bon");
+
+	require(contains(text(bucatarie), "Bon bucatarie - Masa 10, Comanda 3"), "kitchen header: " + text(bucatarie));
+	require(contains(text(bar), "Bon bar - Masa 10, Comanda 3"), "bar header: " + text(bar));
+	require(contains(text(bar), "Total: 9.00"), "line total is formatted: " + text(bar));
+}
+
+void test_nota_dupa_emitere() {
+	Masa masa;
+	require_throws_with([&] { masa.verifica_emitere_nota(); }, "Masa este inchisa, nu se poate emite", "receipt on closed table");
+	require_throws_with([&] { std::ostringstream out; masa.show_masa(out); }, "Masa este inchisa", "show closed table");
+
+	masa.deschide(7);
+	require_throws_with([&] { masa.verifica_emitere_nota(); }, "Masa nu are comenzi trimise", "receipt with no orders");
+
+	masa.adauga_produs(pizza, 1, "");
+	require_throws_with([&] { masa.verifica_emitere_nota(); }, "Masa are o comanda netrimisa", "receipt with unsent order");
+	require(!masa.payment_available(), "no receipt with an unsent order");
+
+	masa.trimite_comanda();
+	masa.verifica_emitere_nota();
+	require(masa.payment_available(), "receipt possible after send");
+	masa.marcheaza_nota_emisa();
+
+	require_throws_with([&] { masa.verifica_emitere_nota(); }, "Nota de plata a fost deja emisa", "second receipt");
+	require(!masa.payment_available(), "no second receipt");
+	require_throws_with([&] { masa.adauga_produs(cola, 1, ""); }, "nu se mai pot adauga produse", "add after receipt");
+	require(masa.get_comanda_curenta() == std::nullopt, "add after receipt creates no order");
+	masa.inchide();
+}
+
+void test_nota_de_plata() {
+	Comanda prima{1};
+	prima.adauga(bruschetta, 1, "");
+	prima.adauga(cola, 2, "fara gheata");
+	Comanda a_doua{2};
+	a_doua.adauga(tiramisu, 1, "");
+	const std::vector<Comanda> comenzi{prima, a_doua};
+
+	BonPlata nota{comenzi, 10, PaymentMethod::Card};
+	require(nota.get_items().size() == 3, "receipt has the lines of every order");
+	require(nota.get_items()[0].produs == bruschetta && nota.get_items()[2].produs == tiramisu, "receipt keeps order sequence");
+	require(nota.file_name() == "table_10_receipt", "receipt file name");
+
+	const std::string continut = text(nota);
+	require(contains(continut, "Nota de plata - Masa 10"), "receipt header: " + continut);
+	require(contains(continut, "Total: 58.00"), "receipt total 18.00 + 2x9.00 + 22.00: " + continut);
+	require(contains(continut, "Metoda de plata: Card"), "receipt payment method: " + continut);
+
+	auto numerar = bon::creeaza_bon_plata(comenzi, 4, PaymentMethod::Cash);
+	require(numerar && contains(text(*numerar), "Metoda de plata: Numerar"), "one cash receipt from creeaza_bon_plata");
 }
 
 }
@@ -153,6 +227,8 @@ int main() {
 		test_comanda();
 		test_masa();
 		test_bonuri();
+		test_nota_dupa_emitere();
+		test_nota_de_plata();
 	} catch (const std::exception& error) {
 		std::cerr << "FAIL: " << error.what() << '\n';
 		return 1;

@@ -1,0 +1,30 @@
+admin
+admin
+foo
+open-table
+open-table abc
+open-table 0
+open-table 129
+add-item 1 1 1
+open-table 1
+open-table 1
+send-order 1
+print-receipt 1 cash
+add-item 1 99 1
+add-item 1 5 1
+add-item 1 1 0
+add-item 1 1 -2
+add-item 1 1 1
+print-receipt 1 card
+close-table 1
+send-order 1
+print-receipt 1 bitcoin
+close-table 1
+print-receipt 1 cash
+print-receipt 1 cash
+add-item 1 1 1
+show-table 2
+close-table 1
+close-table 1
+list-tables
+exit

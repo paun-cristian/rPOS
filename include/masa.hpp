@@ -38,7 +38,8 @@ class Masa {
 		size_t get_id() const;
 		std::int64_t get_total_plata() const;
 		bool is_deschisa() const { return stare == StareMasa::deschisa; };
-		bool payment_available() const { return !comanda_curenta && !comenzi_trimise.empty(); };
+		bool payment_available() const { return !comanda_curenta && !comenzi_trimise.empty() && !nota_emisa; };
+		void verifica_emitere_nota() const;
 		void marcheaza_nota_emisa() { nota_emisa = true; };
 		bool is_nota_emisa() const { return nota_emisa; };
 		const std::vector<Comanda>& get_comenzi_trimise() const { return comenzi_trimise; };

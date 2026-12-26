@@ -26,7 +26,6 @@ class PrintService {
 	BonWriter& bon_writer;
 	LogFileErrorReporter log;
 	std::vector<std::thread> worker_threads;
-	std::thread worker;
 
 	PrintService(BonWriter& writer, const std::filesystem::path& log_path);
 	void start();
@@ -38,8 +37,8 @@ class PrintService {
 		PrintService& operator=(const PrintService&) = delete;
 
 		void worker_function();
-		void submit(std::shared_ptr<const Bon> bon);
+		void submit(std::unique_ptr<const Bon> bon);
 		void log_bons(std::unique_lock<std::mutex>& lock);
-		void log_results();
+		std::queue<PrintResult> take_results();
 		void stop();
 };

@@ -1,0 +1,8 @@
+admin
+admin
+open-table 5
+add-item 5 2 1
+add-item 5 4 1
+send-order 5
+list-tables
+exit

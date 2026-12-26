@@ -23,7 +23,7 @@ void PrintService::start() {
 	}
 }
 
-void PrintService::submit(std::shared_ptr<const Bon> bon) {
+void PrintService::submit(std::unique_ptr<const Bon> bon) {
 	std::lock_guard<std::mutex> lock(mutex);
 	bons.push(std::move(bon));
 	condition.notify_one();
@@ -36,20 +36,20 @@ void PrintService::log_bons(std::unique_lock<std::mutex>& lock) {
 		lock.unlock();
 		PrintResult result = bon_writer.write_bon(bon);
 		lock.lock();
-		results.push(std::move(result));
-	}
-}
-
-void PrintService::log_results() {
-	while (!results.empty()) {
-		const auto& result = results.front();
 		if (result.is_ok()) {
 			log.report("Successfully wrote bon to file: " + result.value().string());
 		} else {
 			log.report("Failed to write bon: " + result.error());
 		}
-		results.pop();
+		results.push(std::move(result));
 	}
+}
+
+std::queue<PrintResult> PrintService::take_results() {
+	std::queue<PrintResult> taken;
+	std::lock_guard<std::mutex> lock(mutex);
+	std::swap(taken, results);
+	return taken;
 }
 
 void PrintService::worker_function() {
@@ -62,7 +62,6 @@ void PrintService::worker_function() {
 			break;
 		}
 		log_bons(lock);
-		log_results();
 	}
 }
 

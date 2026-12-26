@@ -35,6 +35,8 @@ class APP {
 		const std::filesystem::path app_path;
 		const std::filesystem::path menu_path;
 
+		void report_print_results();
+
 		APP(const std::filesystem::path& menu_path, const std::filesystem::path& app_path)
 			: print_service(PrintService::get_instance(BonWriter::create(app_path),
 				app_path / "printers" / "errors.log")),

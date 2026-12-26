@@ -2,9 +2,7 @@
 
 #include <algorithm>
 
-namespace {
-
-int rang_bucatarie(CategorieProdus categorie) {
+static int rang_bucatarie(CategorieProdus categorie) {
 	switch (categorie) {
 		case CategorieProdus::starter: return 0;
 		case CategorieProdus::main: return 1;
@@ -13,7 +11,28 @@ int rang_bucatarie(CategorieProdus categorie) {
 	}
 	return 3;
 }
-
+namespace bon {
+	std::vector<std::unique_ptr<const Bon>> creeaza_bonuri_comanda(const Comanda& comanda, std::size_t table_id) {
+		std::vector<std::unique_ptr<const Bon>> bonuri;
+	
+		auto bon_bucatarie = std::make_unique<const BonBucatarie>(comanda, table_id);
+		if (!bon_bucatarie->gol()) {
+			bonuri.push_back(std::move(bon_bucatarie));
+		}
+	
+		auto bon_bar = std::make_unique<const BonBar>(comanda, table_id);
+		if (!bon_bar->gol()) {
+			bonuri.push_back(std::move(bon_bar));
+		}
+	
+		return bonuri;
+	}
+	
+	std::unique_ptr<const Bon> creeaza_bon_plata(const std::vector<Comanda>& comenzi,
+												 std::size_t table_id, PaymentMethod payment_method)
+	{
+		return std::make_unique<const BonPlata>(comenzi, table_id, payment_method);
+	}
 }
 
 BonBar::BonBar(const Comanda& comanda, std::size_t table_id) : order_id(comanda.get_id()) {
@@ -37,26 +56,23 @@ BonBucatarie::BonBucatarie(const Comanda& comanda, std::size_t table_id) : order
 	});
 }
 
-BonPlata::BonPlata(const Comanda& comanda, std::size_t table_id, PaymentMethod payment_method)
+BonPlata::BonPlata(const std::vector<Comanda>& comenzi, std::size_t table_id, PaymentMethod payment_method)
 	: payment_method(payment_method)
 {
 	this->table_id = table_id;
-	for (const auto& pozitie : comanda.get_pozitii()) {
-		items.push_back(LinieBon{pozitie.get_produs(), pozitie.get_cantitate(), pozitie.get_observatii()});
+	for (const auto& comanda : comenzi) {
+		for (const auto& pozitie : comanda.get_pozitii()) {
+			items.push_back(LinieBon{pozitie.get_produs(), pozitie.get_cantitate(), pozitie.get_observatii()});
+		}
 	}
 }
-std::vector<std::unique_ptr<const Bon>> creeaza_bonuri_comanda(const Comanda& comanda, std::size_t table_id) {
-	std::vector<std::unique_ptr<const Bon>> bonuri;
 
-	auto bon_bucatarie = std::make_unique<const BonBucatarie>(comanda, table_id);
-	if (!bon_bucatarie->gol()) {
-		bonuri.push_back(std::move(bon_bucatarie));
+std::string BonPlata::footer() const {
+	std::int64_t total = 0;
+	for (const auto& linie : items) {
+		total += linie.total();
 	}
-
-	auto bon_bar = std::make_unique<const BonBar>(comanda, table_id);
-	if (!bon_bar->gol()) {
-		bonuri.push_back(std::move(bon_bar));
-	}
-
-	return bonuri;
+	return "Total: " + format_price(total) + "\n"
+		+ "Metoda de plata: " + (payment_method == PaymentMethod::Cash ? "Numerar" : "Card") + "\n";
 }
+

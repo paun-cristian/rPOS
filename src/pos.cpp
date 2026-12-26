@@ -55,16 +55,17 @@ void POS::show_table(size_t id, std::ostream& out) {
 
 const Comanda& POS::send_order(size_t id) {
 	const Comanda& comanda = this->get_masa(id).trimite_comanda();
-	for (auto& bon : creeaza_bonuri_comanda(comanda, id)) {
+	for (auto& bon : bon::creeaza_bonuri_comanda(comanda, id)) {
 		print_service.submit(std::move(bon));
 	}
 	return comanda;
 }
 
-std::int64_t POS::print_receipt(size_t id, [[maybe_unused]] PaymentMethod payment) {
-	if (this->get_masa(id).payment_available() == false) {
-		throw MasaException("Masa nu are comenzi disponibile pentru a genera bonul de plata.");
-	}
-	this->get_masa(id).marcheaza_nota_emisa();
-	return this->get_masa(id).get_total_plata();
+std::int64_t POS::print_receipt(size_t id, PaymentMethod payment) {
+	Masa& masa = this->get_masa(id);
+	masa.verifica_emitere_nota();
+	print_service.submit(bon::creeaza_bon_plata(masa.get_comenzi_trimise(), id, payment));
+	masa.marcheaza_nota_emisa();
+
+	return masa.get_total_plata();
 }

@@ -1,0 +1,8 @@
+id,name,category,price_cents,available
+1,Bruschetta,starter,1800,true
+2,Pizza Margherita,main,3200,true
+3,Tiramisu,dessert,2200,true
+4,Coca Cola,drink,900,true
+5,Supa crema,starter,1500,false
+6,Apa plata,drink,500,true
+7,Paste,main,2800,true
