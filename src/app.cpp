@@ -58,24 +58,27 @@ void APP::run() {
 	}
 
 	std::cin.ignore(std::numeric_limits<std::streamsize>::max(), '\n');
-
+	terminal.enable_raw_mode();
+	
 	std::string command;
+
+	std::cout << "\r" << "Introduceti comanda (sau 'exit' pentru a iesi): ";
 	while (true) {
-		std::cout << "Introduceti comanda (sau 'exit' pentru a iesi): ";
-		if (!std::getline(std::cin, command)) {
-			break;
-		}
+
+		command = terminal.read_line();
 		if (command.empty()) {
 			continue;
 		}
 		if (command == "exit") {
-			std::cout << "Aplicatia se va inchide.\n";
+			std::flush(std::cout);
+			std::cout <<"\r" << "Aplicatia se va inchide.\n";
 			break;
 		}
 		try {
 			auto result = parser::parse_operation(command);
 			if (result.is_err()) {
-				std::cout << "Eroare la parsarea comenzii: " << result << "\n";
+				std::flush(std::cout);
+				std::cout << "\r" << "Eroare la parsarea comenzii: " << result << "\n";
 			} else {
 				auto operation_info = result.value();
 				dispatcher.dispatch(*operation_info);

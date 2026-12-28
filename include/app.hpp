@@ -5,6 +5,7 @@
 #include "parser.hpp"
 #include "print_service.hpp"
 #include "result.hpp"
+#include "terminal.hpp"
 
 #include <filesystem>
 #include <string>
@@ -27,6 +28,7 @@ struct Credentials {
 
 class APP {
 	private:
+		Terminal& terminal;
 		StderrErrorReporter errors;
 		Credentials credentials;
 		PrintService& print_service;
@@ -37,13 +39,15 @@ class APP {
 
 		void report_print_results();
 
-		APP(const std::filesystem::path& menu_path, const std::filesystem::path& app_path)
-			: print_service(PrintService::get_instance(BonWriter::create(app_path),
+		APP(const std::filesystem::path& menu_path, const std::filesystem::path& app_path) :
+			terminal(Terminal::get_instance()),
+			print_service(PrintService::get_instance(BonWriter::create(app_path),
 				app_path / "printers" / "errors.log")),
 			pos(POS::get_instance(menu_path, errors, print_service)),
 			dispatcher(Dispatcher::get_instance(errors, pos)),
 			app_path(app_path),
-			menu_path(menu_path) {};
+			menu_path(menu_path)
+		{};
 
 	public:
 		APP(const APP&) = delete;
